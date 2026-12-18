@@ -99,7 +99,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 100px;color:var(--muted);
   <div class="wrap">
     <span class="kick">Services</span>
     <h2>Our menu</h2>
-    <p class="sub">Choose a service and book on WhatsApp in seconds. Prices are confirmed when you book.</p>
+    <p class="sub">Choose a service and book online in seconds. Prices are confirmed when you book.</p>
     <div class="menu">
       <div class="m"><img loading="lazy" src="https://images.unsplash.com/photo-1659391542239-9648f307c0b1?auto=format&fit=crop&w=900&q=75" alt="Colourful painted nails"><div class="b"><h3>Nails</h3><ul><li>Gel nails</li><li>Nail art &amp; designs</li></ul><a href="#book" data-s="Nails">Book nails →</a></div></div>
       <div class="m"><img loading="lazy" src="https://images.unsplash.com/photo-1589710751893-f9a6770ad71b?auto=format&fit=crop&w=900&q=75" alt="Lash extensions being applied"><div class="b"><h3>Lashes</h3><ul><li>Lash extensions</li></ul><a href="#book" data-s="Lashes">Book lashes →</a></div></div>
@@ -131,7 +131,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 100px;color:var(--muted);
       <div>
         <span class="kick">Book in seconds</span>
         <h2>Choose, pick a time, send.</h2>
-        <p class="sub">Your WhatsApp opens with everything written. We reply to confirm your time.</p>
+        <p class="sub">Your booking goes straight to the salon. We call or message you to confirm your time.</p>
       </div>
       <div>
         <div class="chips" id="chips"></div>
@@ -140,7 +140,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 100px;color:var(--muted);
           <label>Time<select id="t"></select></label>
         </div>
         <div class="when"><label>Your name<input id="nm" autocomplete="name"></label><label>Phone<input id="ph" type="tel" autocomplete="tel"></label></div>
-        <a class="btn br" id="send" style="width:100%" target="_blank" rel="noopener">Book on WhatsApp</a>
+        <a class="btn br" id="send" style="width:100%" target="_blank" rel="noopener">Confirm booking</a>
       </div>
     </div>
   </div>
@@ -187,14 +187,25 @@ document.querySelectorAll('[data-s]').forEach(a=>a.addEventListener('click',()=>
 draw();
 </script>
 <script>
-/* save each WhatsApp booking to the salon dashboard (demo: this browser only) */
-(()=>{const EN=['Nails','Lashes','Manicure & pedicure','Hair','Moroccan bath','Other / question'];
-[nm,ph].forEach(x=>x.addEventListener('input',upd));
-send.addEventListener('click',()=>{const svc=[...sel].map(s=>EN[S.indexOf(s)]||s).join(' + ');
- const tm=t.value.replace('ص','AM').replace('م','PM');
+/* booking goes straight to the salon dashboard (demo: saved in this browser; real version: secure database) */
+(()=>{const AR=document.documentElement.lang==='ar',EN=['Nails','Lashes','Manicure & pedicure','Hair','Moroccan bath','Other / question'];
+send.removeAttribute('target');send.removeAttribute('href');send.setAttribute('role','button');send.style.cursor='pointer';
+const ok=document.createElement('div');ok.id='bookok';ok.setAttribute('role','status');ok.style.cssText='display:none;margin-top:14px;padding:16px;border-radius:14px;background:#eaf7ee;border:1px solid #9fd6b0;color:#14532d;font-size:15px;line-height:1.6';
+send.after(ok);
+const err=m=>{ok.style.display='block';ok.style.background='#fdecec';ok.style.borderColor='#f1b5b5';ok.style.color='#8a1c1c';ok.textContent=m};
+send.addEventListener('click',e=>{e.preventDefault();
+ const n=nm.value.trim(),p=ph.value.trim();
+ if(!sel.size)return err(AR?'اختاري خدمة واحدة على الأقل.':'Please choose at least one service.');
+ if(!n||p.replace(/\D/g,'').length<10){(n?ph:nm).focus();return err(AR?'من فضلك اكتبي اسمك ورقم هاتف صحيح.':'Please enter your name and a valid phone number.')}
+ const svc=[...sel].map(s=>EN[S.indexOf(s)]||s).join(' + '),tm=t.value.replace('ص','AM').replace('م','PM');
  const L=JSON.parse(localStorage.getItem('la_appts')||'[]');
- L.unshift({id:Date.now(),name:nm.value.trim()||'WhatsApp client',phone:ph.value.trim()||'-',treatment:svc,date:d.value,time:tm,status:'New',created:new Date().toISOString()});
- localStorage.setItem('la_appts',JSON.stringify(L))})})();
+ L.unshift({id:Date.now(),name:n,phone:p,treatment:svc,date:d.value,time:tm,status:'New',created:new Date().toISOString()});
+ localStorage.setItem('la_appts',JSON.stringify(L));
+ const day=new Date(d.value+'T12:00').toLocaleDateString(AR?'ar-EG':'en-GB',{weekday:'long',day:'numeric',month:'long'});
+ ok.style.background='#eaf7ee';ok.style.borderColor='#9fd6b0';ok.style.color='#14532d';ok.style.display='block';
+ ok.innerHTML=AR?`<b>تم استلام حجزك يا ${n.replace(/</g,'')}!</b><br>${[...sel].join('، ')} · ${day} · ${t.value}<br>سنتصل بك أو نراسلك لتأكيد الموعد.<br><a href="admin-ar.html" style="text-decoration:underline">(للعرض: شاهدي الحجز في لوحة تحكم الصالون)</a>`
+ :`<b>Booking received, ${n.replace(/</g,'')}!</b><br>${[...sel].join(', ')} · ${day} · ${t.value}<br>We'll call or message you to confirm your time.<br><a href="admin.html" style="text-decoration:underline">(Demo: see it in the salon dashboard)</a>`;
+ nm.value='';ph.value=''})})();
 </script>
 </body>
 </html>
