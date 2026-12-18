@@ -139,6 +139,7 @@ footer{border-top:1px solid var(--line);padding:34px 0 100px;color:var(--muted);
           <label>Day<input type="date" id="d"></label>
           <label>Time<select id="t"></select></label>
         </div>
+        <div class="when"><label>Your name<input id="nm" autocomplete="name"></label><label>Phone<input id="ph" type="tel" autocomplete="tel"></label></div>
         <a class="btn br" id="send" style="width:100%" target="_blank" rel="noopener">Book on WhatsApp</a>
       </div>
     </div>
@@ -179,11 +180,21 @@ d.min=iso(new Date());d.value=iso(new Date());
 const fmt=h=>{const H=Math.floor(h);return `${H%12||12}:${h%1?'30':'00'} ${H>=12?'PM':'AM'}`};
 let o='';for(let h=11;h<22;h+=.5)o+=`<option>${fmt(h)}</option>`;t.innerHTML=o;
 function draw(){chips.innerHTML=S.map(s=>`<button type="button" class="${sel.has(s)?'on':''}">${s}</button>`).join('');upd()}
-function upd(){send.href=wa(`Hello L.A Nails, I'd like to book:\n• ${[...sel].join('\n• ')||'(service)'}\nDay: ${new Date(d.value+'T12:00').toDateString()}\nTime: ${t.value}\nName: `)}
+function upd(){send.href=wa(`Hello L.A Nails, I'd like to book:\n• ${[...sel].join('\n• ')||'(service)'}\nDay: ${new Date(d.value+'T12:00').toDateString()}\nTime: ${t.value}\nName: ${nm.value}\nPhone: ${ph.value}`)}
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.textContent;sel.has(s)?sel.delete(s):sel.add(s);draw()});
 [d,t].forEach(x=>x.addEventListener('change',upd));
 document.querySelectorAll('[data-s]').forEach(a=>a.addEventListener('click',()=>{sel=new Set([a.dataset.s]);draw()}));
 draw();
+</script>
+<script>
+/* save each WhatsApp booking to the salon dashboard (demo: this browser only) */
+(()=>{const EN=['Nails','Lashes','Manicure & pedicure','Hair','Moroccan bath','Other / question'];
+[nm,ph].forEach(x=>x.addEventListener('input',upd));
+send.addEventListener('click',()=>{const svc=[...sel].map(s=>EN[S.indexOf(s)]||s).join(' + ');
+ const tm=t.value.replace('ص','AM').replace('م','PM');
+ const L=JSON.parse(localStorage.getItem('la_appts')||'[]');
+ L.unshift({id:Date.now(),name:nm.value.trim()||'WhatsApp client',phone:ph.value.trim()||'-',treatment:svc,date:d.value,time:tm,status:'New',created:new Date().toISOString()});
+ localStorage.setItem('la_appts',JSON.stringify(L))})})();
 </script>
 </body>
 </html>
